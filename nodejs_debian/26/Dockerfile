@@ -4,7 +4,7 @@ LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
       org.opencontainers.image.vendor="RavenSRC" \
       org.opencontainers.image.url="https://ravensrc.net"
 
-RUN			apt-get update && apt-get install -y --no-install-recommends \
+RUN			apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && apt-get install -y --no-install-recommends \
 	build-essential \
 	ca-certificates \
 	curl \

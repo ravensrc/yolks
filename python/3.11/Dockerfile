@@ -30,8 +30,10 @@ LABEL       author="Matthew Penner"
 
 LABEL       org.opencontainers.image.licenses=MIT
 
-RUN         apk add --no-cache tini cmake make ca-certificates curl ffmpeg g++ gcc git openssl sqlite tar tzdata \
+RUN         apk upgrade --no-cache && apk add --no-cache tini cmake make ca-certificates curl ffmpeg g++ gcc git openssl sqlite tar tzdata \
 	&& adduser -D -h /home/container container
+
+RUN python -m pip install --no-cache-dir --upgrade setuptools==84.2.1
 
 USER        container
 ENV         USER=container HOME=/home/container

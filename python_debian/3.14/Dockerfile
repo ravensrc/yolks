@@ -6,7 +6,7 @@ LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
 
 LABEL       author="Michael Parker"
 
-RUN         apt-get update \
+RUN         apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
             && apt-get -y --no-install-recommends install git gcc g++ ca-certificates dnsutils curl iproute2 ffmpeg procps tini \
             && rm -rf /var/lib/apt/lists/* && useradd -m -d /home/container container
 
