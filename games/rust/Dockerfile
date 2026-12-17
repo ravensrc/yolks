@@ -20,7 +20,10 @@
 # SOFTWARE.
 #
 
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim AS node
+FROM debian:bookworm-slim
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/LICENSE /usr/share/doc/node/LICENSE
 
 LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
       org.opencontainers.image.vendor="RavenSRC" \
@@ -34,7 +37,7 @@ ENV         DEBIAN_FRONTEND=noninteractive
 
 RUN dpkg --add-architecture i386 \
     && apt-get update && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends lib32gcc-s1 lib32stdc++6 unzip curl ca-certificates iproute2 tzdata libgdiplus libsdl2-2.0-0:i386 tini tar \
+    && apt-get install -y --no-install-recommends libatomic1 libstdc++6 lib32gcc-s1 lib32stdc++6 unzip curl ca-certificates iproute2 tzdata libgdiplus libsdl2-2.0-0:i386 tini tar \
     && rm -rf /var/lib/apt/lists/* \
     && useradd -d /home/container -m container
 

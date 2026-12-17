@@ -20,7 +20,10 @@
 # SOFTWARE.
 #
 
-FROM        debian:bookworm-slim
+FROM golang:1.27-alpine AS rcon
+RUN CGO_ENABLED=0 go install github.com/gorcon/rcon-cli/cmd/gorcon@v0.10.3
+
+FROM debian:bookworm-slim
 
 LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
       org.opencontainers.image.vendor="RavenSRC" \
@@ -38,12 +41,8 @@ RUN         dpkg --add-architecture i386 \
 				&& apt install -y tini tar curl gcc g++ lib32gcc-s1 libgcc-s1 libcurl4-gnutls-dev:i386 libssl3:i386 libcurl4:i386 lib32tinfo6 libtinfo6:i386 lib32z1 lib32stdc++6 libncurses6:i386 libcurl3-gnutls:i386 libsdl2-2.0-0:i386 iproute2 gdb libsdl1.2debian libfontconfig1 telnet net-tools netcat-traditional tzdata \
 				&& rm -rf /var/lib/apt/lists/* && useradd -m -d /home/container container
 
-RUN curl -fsSL --retry 3 https://github.com/gorcon/rcon-cli/releases/download/v0.10.3/rcon-0.10.3-amd64_linux.tar.gz -o /tmp/rcon.tar.gz \
-    && echo "6962a641ebf9a5957bd0cda1b8acf3e34a23686ae709f6c6a14ac3898521a5cc  /tmp/rcon.tar.gz" | sha256sum -c - \
-    && tar -xzf /tmp/rcon.tar.gz -C /tmp \
-    && install /tmp/rcon-0.10.3-amd64_linux/rcon /usr/local/bin/rcon \
-    && install -Dm644 /tmp/rcon-0.10.3-amd64_linux/LICENSE /usr/share/doc/rcon/LICENSE \
-    && rm -rf /tmp/rcon.tar.gz /tmp/rcon-0.10.3-amd64_linux
+COPY --from=rcon /go/bin/gorcon /usr/local/bin/rcon
+COPY --from=rcon /go/pkg/mod/github.com/gorcon/rcon-cli@v0.10.3/LICENSE /usr/share/doc/rcon/LICENSE
 
 USER        container
 ENV         USER=container HOME=/home/container
