@@ -14,6 +14,8 @@ Linux container images for [RavenSRC](https://ravensrc.net) Panel and Wings. Eac
 
 Game images target Linux amd64. Runtime, OS and installer images target Linux amd64 and arm64. Server software may have narrower platform support.
 
+For a new Mumble installation on Alpine, install `mumble-server` and copy `/etc/mumble-server.ini` to `/mnt/server/murmur.ini`. Keep the existing file on reinstalls.
+
 ## Runtimes
 
 Use `ghcr.io/ravensrc/yolks:<tag>`. Pin a version supported by your application.
