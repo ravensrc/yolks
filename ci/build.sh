@@ -27,7 +27,11 @@ fi
 for tag in "${tags[@]}"; do build+=(-t "$registry/$tag"); done
 "${build[@]}" --platform "$PLATFORMS" --cache-to type=inline --sbom=true --provenance=mode=min --push "$CONTEXT"
 for tag in "${tags[@]}"; do
-    docker buildx imagetools inspect "$registry/$tag" --raw > manifest.json
+    for delay in 1 3 6 12 24; do
+        docker buildx imagetools inspect "$registry/$tag" --raw > manifest.json && break
+        sleep "$delay"
+    done
+    test -s manifest.json
     for arch in ${PLATFORMS//,/ }; do
         jq -e --arg arch "${arch#*/}" 'any(.manifests[]; .platform.architecture == $arch and .platform.os == "linux")' manifest.json
     done

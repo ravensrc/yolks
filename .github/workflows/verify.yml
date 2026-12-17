@@ -1,0 +1,49 @@
+name: Verify GHCR access
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [RavenSRC images]
+    types: [completed]
+    branches: [master]
+permissions:
+  contents: read
+  packages: read
+jobs:
+  verify:
+    if: github.repository == 'ravensrc/yolks' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: master
+      - name: List package visibility and tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pkg in installers oses yolks games; do
+            url="orgs/ravensrc/packages/container/$pkg"
+            gh api "$url" --jq '[.name,.visibility,.html_url] | @tsv' || continue
+            gh api "$url/versions?per_page=100" --jq '.[].metadata.container.tags[]'
+          done
+      - name: Check anonymous manifests and pulls
+        run: |
+          export DOCKER_CONFIG=$(mktemp -d)
+          failed=0
+          GITHUB_EVENT_NAME=pull_request node ci/catalog.mjs | sed -n 's/^matrix=//p' | jq -r '.[] | .tags, .platforms' > /tmp/catalog
+          while read -r tags && read -r platforms; do
+            for tag in $tags; do
+              echo "Checking $tag"
+              if ! docker buildx imagetools inspect "ghcr.io/ravensrc/$tag" --raw > /tmp/index; then
+                failed=1
+                continue
+              fi
+              for platform in ${platforms//,/ }; do
+                jq -e --arg arch "${platform#*/}" 'any(.manifests[]; .platform.architecture == $arch and .platform.os == "linux")' /tmp/index || failed=1
+              done
+            done
+          done < /tmp/catalog
+          for tag in installers:alpine oses:alpine yolks:java_21 games:source; do
+            docker pull "ghcr.io/ravensrc/$tag" || failed=1
+          done
+          exit "$failed"

@@ -33,7 +33,8 @@ for (const [family, versions] of Object.entries(families)) {
     if (pkg !== 'installers' && !existsSync(context + '/entrypoint.sh')) throw Error(path)
     if (recipe.includes('ghcr.io/') !== (version === 'hytale')) throw Error('Review dependencies for ' + path)
     const changed = files.some(f => f.startsWith(path + '/') || f === context + '/entrypoint.sh' ||
-      f.startsWith('ci/') || f.startsWith('.github/workflows/') || f === '.gitattributes')
+      f === '.gitattributes' || f === 'ci/' || (process.env.GITHUB_EVENT_NAME === 'pull_request' &&
+        (f.startsWith('ci/') || f.startsWith('.github/workflows/'))))
     if (TARGET ? TARGET.split(',').includes(path) : changed)
       images.push({ path, context, tags: tags.join(' '), platforms: pkg === 'games' ? 'linux/amd64' : 'linux/amd64,linux/arm64' })
   }
