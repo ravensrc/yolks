@@ -48,7 +48,9 @@ for (const [family, versions] of Object.entries(families)) {
   }
 }
 if (TARGET && TARGET.split(',').length !== images.length) throw Error('Unknown or duplicate image')
-const base = process.argv.includes('--all') || process.env.GITHUB_EVENT_NAME === 'pull_request' ? images : images.filter(i => i.path !== 'games/hytale')
+const includeChildren = process.argv.includes('--all') || process.env.VALIDATE_ONLY === 'true' ||
+  process.env.GITHUB_EVENT_NAME === 'pull_request'
+const base = includeChildren ? images : images.filter(i => i.path !== 'games/hytale')
 const hytale = images.some(i => ['games/hytale','java/25'].includes(i.path))
 console.log('matrix=' + JSON.stringify(base))
 console.log('hytale=' + hytale)

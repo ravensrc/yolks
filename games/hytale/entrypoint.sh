@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 
 cd /home/container
 
@@ -39,22 +39,28 @@ elif [[ -f "HytaleServer.zip" ]]; then
 	unzip -o HytaleServer.zip -d .
 fi
 
-# Download the latest hytale-sourcequery plugin if enabled
 if [ "${INSTALL_SOURCEQUERY_PLUGIN}" == "1" ]; then
 	mkdir -p mods
-	echo -e "Downloading latest hytale-sourcequery plugin..."
-	LATEST_URL=$(curl -sSL https://api.github.com/repos/physgun-com/hytale-sourcequery/releases/latest \
-		| grep -oP '"browser_download_url":\s*"\K[^"]+\.jar' || true)
-	if [[ -n "$LATEST_URL" ]]; then
-		curl -sSL -o mods/hytale-sourcequery.jar "$LATEST_URL"
-		echo -e "Successfully downloaded hytale-sourcequery plugin to mods folder."
-	else
-		echo -e "Warning: Could not find hytale-sourcequery plugin download URL."
+	asset=$(curl -fsSL --retry 2 https://api.github.com/repos/physgun-com/hytale-sourcequery/releases/latest |
+		jq -ce '.assets[] | select(.name == "sourcequery.jar")')
+	url=$(jq -er '.browser_download_url' <<< "$asset")
+	digest=$(jq -er '.digest' <<< "$asset")
+	if [[ $url != https://github.com/physgun-com/hytale-sourcequery/releases/download/*/sourcequery.jar ||
+	      ! $digest =~ ^sha256:[a-f0-9]{64}$ ]]; then
+		echo "RavenSRC could not verify the SourceQuery release metadata" >&2
+		exit 1
 	fi
+	plugin=$(mktemp mods/.sourcequery.XXXXXX)
+	trap 'rm -f "$plugin"' EXIT
+	curl --proto '=https' -fsSL --retry 2 -o "$plugin" "$url"
+	printf '%s  %s\n' "${digest#sha256:}" "$plugin" | sha256sum -c -
+	mv -f "$plugin" mods/hytale-sourcequery.jar
+	trap - EXIT
 fi
 
 if [[ -f config.json && -n "$HYTALE_MAX_VIEW_RADIUS" ]]; then
-	jq ".MaxViewRadius = $HYTALE_MAX_VIEW_RADIUS" config.json > config.tmp.json && mv config.tmp.json config.json
+	jq --arg radius "$HYTALE_MAX_VIEW_RADIUS" '.MaxViewRadius = ($radius | tonumber)' config.json > config.tmp.json
+	mv config.tmp.json config.json
 fi
 
 if [[ "${HYTALE_NO_GSP_AUTH}" == "1" ]]; then

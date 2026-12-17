@@ -11,6 +11,10 @@ on:
       images:
         description: Comma-separated recipe paths (empty for all)
         type: string
+      validate_only:
+        description: Build and test without registry credentials or publishing
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -29,10 +33,11 @@ jobs:
         env:
           BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
           TARGET: ${{ inputs.images }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
         run: node ci/catalog.mjs >> "$GITHUB_OUTPUT"
   validate:
     needs: plan
-    if: github.event_name == 'pull_request' && needs.plan.outputs.matrix != '[]'
+    if: (github.event_name == 'pull_request' || inputs.validate_only) && needs.plan.outputs.matrix != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -42,7 +47,7 @@ jobs:
       image: ${{ toJSON(matrix.image) }}
   publish:
     needs: plan
-    if: github.repository == 'ravensrc/yolks' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && needs.plan.outputs.matrix != '[]'
+    if: github.repository == 'ravensrc/yolks' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && !inputs.validate_only && needs.plan.outputs.matrix != '[]'
     permissions:
       contents: read
       packages: write
@@ -57,7 +62,7 @@ jobs:
       publish: true
   hytale:
     needs: [plan, publish, validate]
-    if: github.event_name != 'pull_request' && always() && !cancelled() && needs.plan.outputs.hytale == 'true' && !contains(needs.*.result, 'failure') && github.repository == 'ravensrc/yolks' && github.ref == 'refs/heads/master'
+    if: github.event_name != 'pull_request' && !inputs.validate_only && always() && !cancelled() && needs.plan.outputs.hytale == 'true' && !contains(needs.*.result, 'failure') && github.repository == 'ravensrc/yolks' && github.ref == 'refs/heads/master'
     permissions:
       contents: read
       packages: write

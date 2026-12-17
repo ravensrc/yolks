@@ -6,11 +6,16 @@ registry=ghcr.io/ravensrc
 image=$registry/${tags[0]}
 build=(docker buildx build --file "$RECIPE/Dockerfile" --pull
     --label "org.opencontainers.image.revision=$GITHUB_SHA")
-if [[ $GITHUB_EVENT_NAME != schedule ]]; then
+if [[ $PUBLISH == true && $GITHUB_EVENT_NAME != schedule ]]; then
     build+=(--cache-from "type=registry,ref=$image")
 fi
 if [[ $PUBLISH == true ]]; then
     echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+elif [[ $RECIPE == games/hytale ]]; then
+    # Exercise the Java recipe from this checkout without giving PRs registry access.
+    docker buildx build --platform linux/amd64 --file java/25/Dockerfile \
+        --output "type=oci,dest=$RUNNER_TEMP/java25,tar=false" --provenance=false java
+    build+=(--build-context "ghcr.io/ravensrc/yolks:java_25=oci-layout://$RUNNER_TEMP/java25")
 fi
 unset GH_TOKEN
 "${build[@]}" --platform linux/amd64 --load -t local:test "$CONTEXT"
