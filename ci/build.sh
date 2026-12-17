@@ -7,6 +7,9 @@ image=$registry/${tags[0]}
 build=(docker buildx build --file "$RECIPE/Dockerfile" --pull
     --label "org.opencontainers.image.revision=$GITHUB_SHA"
     --cache-from "type=registry,ref=$image")
+if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+    build+=(--no-cache)
+fi
 if [[ $PUBLISH == true ]]; then
     echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 fi

@@ -1,4 +1,4 @@
-FROM        rust:slim
+FROM rust:1.100-slim
 
 LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
       org.opencontainers.image.vendor="RavenSRC" \
@@ -6,9 +6,9 @@ LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
 
 LABEL       author="Ethan Coward"
 
-RUN         apt update \
-                && apt -y install git dnsutils curl iproute2 ffmpeg tini pkg-config \
-                && useradd -m -d /home/container container
+RUN         apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+                && apt-get -y install --no-install-recommends git dnsutils curl iproute2 ffmpeg tini pkg-config \
+                && rm -rf /var/lib/apt/lists/* && useradd -m -d /home/container container
 
 USER        container
 ENV         USER=container HOME=/home/container CARGO_HOME=/home/container/.cargo
