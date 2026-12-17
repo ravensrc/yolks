@@ -2,6 +2,7 @@ name: RavenSRC images
 on:
   push:
     branches: [master]
+    paths-ignore: ['**/*.md']
   pull_request:
   schedule:
     - cron: '23 3 * * 1'

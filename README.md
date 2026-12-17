@@ -4,7 +4,7 @@ Linux container recipes for [RavenSRC](https://ravensrc.net) Panel and Wings. An
 
 ## Release targets
 
-These are build targets. Check the [workflow](https://github.com/ravensrc/yolks/actions/workflows/images.yml) and anonymous pull access before deploying. Prefix each reference with `ghcr.io/ravensrc/`.
+The [December 17 inventory](https://github.com/ravensrc/yolks/actions/runs/50095351951) contained all 55 tags, including aliases. All four packages were private. Check the [anonymous pull results](https://github.com/ravensrc/yolks/actions/workflows/verify.yml) and [security review](SECURITY.md) before migrating servers. Prefix each reference with `ghcr.io/ravensrc/`.
 
 | Package | Tags |
 | --- | --- |
@@ -17,7 +17,7 @@ These are build targets. Check the [workflow](https://github.com/ravensrc/yolks/
 | oses | alpine, alpine_tini, debian, debian_bookworm, debian_trixie, ubuntu_24.04 |
 | games | source, hytale |
 
-Games target linux/amd64. Other rows target linux/amd64 and linux/arm64. OS tags are also built under yolks for compatibility. Debian defaults to Bookworm. Intel-only Steam libraries are omitted from ARM installers.
+The [authenticated pull test](https://github.com/ravensrc/yolks/actions/runs/50095181725) exercised 35 amd64 images and 33 emulated arm64 images on December 17, 2026. It used synthetic startup commands, without a live Wings node or game server. Games target linux/amd64. Other rows target linux/amd64 and linux/arm64. OS tags are also built under yolks for compatibility. Debian defaults to Bookworm. Intel-only Steam libraries are omitted from ARM installers.
 
 For new deployments use the application's supported major. Java 25, Node 26 and .NET 10 are the LTS alias targets. The latest aliases track Java 27, Node 26, Python 3.15, Go 1.27 and .NET 11. Use versioned tags for servers. The [catalog](ci/catalog.mjs) defines aliases such as `java_lts` and `go_latest`. Java 8 and 11 use updated Temurin builds. Test older Forge packs for manifest compatibility before migration.
 
@@ -41,7 +41,7 @@ node ci/catalog.mjs
 
 The Linux smoke test needs Docker, sudo and a dedicated runner. Add new versions in a sibling directory, register the path and version probe in ci, and submit a pull request with compatibility and license notes. Pull requests validate changed targets without publishing. Pushes to master publish affected images. Weekly builds refresh all targets. Manual runs accept comma-separated paths such as `java/21,installers/debian`. Hytale requires Java 25. Inspect individual jobs and Trivy artifacts before promotion to servers. Scans report high and critical findings and do not block based on severity.
 
-Report vulnerabilities privately to RavenSRC maintainers via [repository security](https://github.com/ravensrc/yolks/security). Include the image digest, architecture and reproduction steps without credentials.
+The [registry smoke tests](https://github.com/ravensrc/yolks/actions/workflows/pull.yml) pull published images with read-only package access and run the same probes on amd64 and emulated arm64. A separate job checks anonymous manifest access and pulls one image per package without logging in. GitHub package administrators manage visibility separately for [yolks](https://github.com/orgs/ravensrc/packages/container/package/yolks), [installers](https://github.com/orgs/ravensrc/packages/container/package/installers), [oses](https://github.com/orgs/ravensrc/packages/container/package/oses) and [games](https://github.com/orgs/ravensrc/packages/container/package/games). Changing package visibility does not require making this repository public.
 
 ## Attribution
 

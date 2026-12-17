@@ -5,10 +5,9 @@ read -ra tags <<< "$TAGS"
 registry=ghcr.io/ravensrc
 image=$registry/${tags[0]}
 build=(docker buildx build --file "$RECIPE/Dockerfile" --pull
-    --label "org.opencontainers.image.revision=$GITHUB_SHA"
-    --cache-from "type=registry,ref=$image")
-if [[ $GITHUB_EVENT_NAME == schedule ]]; then
-    build+=(--no-cache)
+    --label "org.opencontainers.image.revision=$GITHUB_SHA")
+if [[ $GITHUB_EVENT_NAME != schedule ]]; then
+    build+=(--cache-from "type=registry,ref=$image")
 fi
 if [[ $PUBLISH == true ]]; then
     echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
