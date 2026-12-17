@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.4
-FROM  ubuntu:24.04
+FROM ubuntu:24.04
 
 LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
       org.opencontainers.image.vendor="RavenSRC" \
@@ -12,13 +12,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 ## add container user
 RUN   useradd -m -d /home/container -s /bin/bash container
 
-# Setup apt
-RUN apt update && apt upgrade -y
-
-
-# Install dependencies
-RUN	apt install -y \
-    apt-transport-https \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     binutils \
     bzip2 \
     cabextract \
@@ -69,7 +63,7 @@ RUN	apt install -y \
     wget \
     xz-utils \
     zip \
-    zlib1g
+    zlib1g && rm -rf /var/lib/apt/lists/*
 
 
 # Generate locale
@@ -77,11 +71,12 @@ RUN          sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
 	&& locale-gen \
 	&& update-locale LANG=en_US.UTF-8
 
+USER container
+ENV USER=container HOME=/home/container
 WORKDIR /home/container
 
 STOPSIGNAL SIGINT
 
 COPY        --chmod=755 --chown=root:root ./entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

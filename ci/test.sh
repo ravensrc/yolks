@@ -23,6 +23,11 @@ case $path in
     python*) probe='python --version'; pattern="Python $version\\." ;;
     go/*) probe='go version'; pattern="go$version\\." ;;
     dotnet/*) probe='dotnet --version'; pattern="^$version\\." ;;
+    rust/*) probe='rustc --version'; pattern='rustc 1\.100\.' ;;
+    erlang/*) probe="erl -noshell -eval 'erlang:display(erlang:system_info(otp_release)), halt().'"; pattern='"29"' ;;
+    bun/*) probe='bun --version'; pattern='^1\.4\.' ;;
+    dart/*) probe='dart --version'; pattern='Dart SDK version: 3\.14\.' ;;
+    elixir/*) probe='elixir --version'; pattern='Elixir 1\.20\.' ;;
     *) probe='echo ready'; pattern=ready ;;
 esac
 "${run[@]}" --rm -e STARTUP="$probe" "$image" 2>&1 | tee /tmp/version.log

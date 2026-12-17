@@ -1,16 +1,9 @@
 #!/bin/bash
-cd /home/container
-
-# Make internal Docker IP address available to processes.
+cd /home/container || exit 1
 INTERNAL_IP=$(ip route get 1 | awk '{print $(NF-2);exit}')
 export INTERNAL_IP
+elixir --version
 
-# Replace Startup Variables
-MODIFIED_STARTUP=$(echo -e ${STARTUP} | sed -e 's/{{/${/g' -e 's/}}/}/g')
-echo -e ":/home/container$ ${MODIFIED_STARTUP}"
-
-# Print Elixir Version
-elixir -e 'IO.puts "Elixir " <> System.version()'
-
-# Run the Server
-eval ${MODIFIED_STARTUP}
+: "${STARTUP:?RavenSRC requires an Egg startup command}"
+command=$(printf "%s" "$STARTUP" | sed -E 's/\{\{([A-Za-z_][A-Za-z_0-9]*)\}\}/${\1}/g') || exit 1
+exec /bin/bash -c "$command"

@@ -1,4 +1,4 @@
-FROM        dart:stable
+FROM dart:3.14
 
 LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
       org.opencontainers.image.vendor="RavenSRC" \
@@ -6,9 +6,9 @@ LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
 
 LABEL       author="Alden Bansemer"
 
-RUN         apt update \
-            && apt -y install iproute2 git ca-certificates tzdata tini \
-            && useradd -m -d /home/container container
+RUN         apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+            && apt-get -y install --no-install-recommends iproute2 git ca-certificates tzdata tini \
+            && rm -rf /var/lib/apt/lists/* && useradd -m -d /home/container container
 
 USER        container
 ENV         USER=container HOME=/home/container

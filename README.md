@@ -10,10 +10,11 @@ These are build targets. Check the [workflow](https://github.com/ravensrc/yolks/
 | --- | --- |
 | yolks | java_8, java_11, java_17, java_21, java_25, java_27 |
 | yolks | nodejs_22, nodejs_24, nodejs_26 |
-| yolks | python_3.12, python_3.13, python_3.14, python_3.15 |
+| yolks | python_3.11, python_3.12, python_3.13, python_3.14, python_3.15 |
 | yolks | go_1.26, go_1.27, dotnet_10, dotnet_11 |
+| yolks | rust_1.100, bun_1.4, dart_3.14, erlang_29, elixir_1.20 |
 | installers | alpine, debian, debian_bookworm, ubuntu |
-| oses | alpine, alpine_tini, debian, debian_bookworm, debian_trixie |
+| oses | alpine, alpine_tini, debian, debian_bookworm, debian_trixie, ubuntu_24.04 |
 | games | source, hytale |
 
 Games target linux/amd64. Other rows target linux/amd64 and linux/arm64. OS tags are also built under yolks for compatibility. Debian defaults to Bookworm. Intel-only Steam libraries are omitted from ARM installers.
