@@ -20,7 +20,7 @@
 # SOFTWARE.
 #
 
-FROM 		debian:bookworm-slim
+FROM node:24-bookworm-slim
 
 LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
       org.opencontainers.image.vendor="RavenSRC" \
@@ -32,26 +32,15 @@ LABEL       org.opencontainers.image.licenses=MIT
 
 ENV         DEBIAN_FRONTEND=noninteractive
 
-RUN			dpkg --add-architecture i386 \
-			&& apt update \
-			&& apt upgrade -y \
-			&& apt install -y lib32gcc-s1 lib32stdc++6 unzip curl gnupg ca-certificates iproute2 tzdata libgdiplus libsdl2-2.0-0:i386 \
-			&& mkdir -p /etc/apt/keyrings \
-			&& curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FD3B784BC1C6FC31A8A0A1C1655A0AB68576280' | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
-			&& echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_14.x bookworm main" > /etc/apt/sources.list.d/nodesource.list \
-			&& printf "Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: 1001\n" > /etc/apt/preferences.d/nodesource \
-			&& apt update \
-			&& apt install -y nodejs \
-			&& mkdir /node_modules \
-			&& npm install --prefix / ws \
-			&& useradd -d /home/container -m container
+RUN dpkg --add-architecture i386 \
+    && apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends lib32gcc-s1 lib32stdc++6 unzip curl ca-certificates iproute2 tzdata libgdiplus libsdl2-2.0-0:i386 tini tar \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -d /home/container -m container
 
-USER 		container
-ENV  		USER=container HOME=/home/container
-
-WORKDIR 	/home/container
-
-COPY 		./entrypoint.sh /entrypoint.sh
-COPY 		./wrapper.js /wrapper.js
-
-CMD			[ "/bin/bash", "/entrypoint.sh" ]
+USER container
+ENV USER=container HOME=/home/container
+WORKDIR /home/container
+COPY entrypoint.sh wrapper.js /
+ENTRYPOINT ["/usr/bin/tini", "-g", "--"]
+CMD ["/bin/bash", "/entrypoint.sh"]

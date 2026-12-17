@@ -37,6 +37,9 @@ run=(docker run --read-only --tmpfs /tmp --user 988:988 --cap-drop ALL --memory 
 sudo chmod 755 "$dir"
 version=${path#*/}
 case $path in
+    games/source) probe='rcon --help'; pattern='--type' ;;
+    voice/mumble) probe='mumble-server --version'; pattern='1\.5\.' ;;
+    games/rust) probe='node --version'; pattern='^v24\.' ;;
     java/*) probe='java -version'; pattern="version \"(1\\.)?$version[.\"]" ;;
     nodejs*) probe='node -v'; pattern="^v$version\\." ;;
     python*) probe='python --version'; pattern="Python $version\\." ;;
@@ -51,13 +54,19 @@ case $path in
 esac
 output=$("${run[@]}" --rm -e STARTUP="$probe" "$image" 2>&1) || { echo "$output"; exit 1; }
 printf '%s\n' "$output"
-grep -E "$pattern" <<< "$output"
+grep -E -- "$pattern" <<< "$output"
 printf 'stop\n' | "${run[@]}" --rm -i -e 'STARTUP=read -r input && test "$input" = stop && echo console-ok' "$image" | grep -Fx console-ok
 "${run[@]}" --rm -e 'VALUE=two words $(false)' -e 'STARTUP=test "$PWD" = /home/container && echo "{{VALUE}}" > marker' "$image"
 grep -Fx 'two words $(false)' "$dir/marker"
 status=0
 "${run[@]}" --rm -e 'STARTUP=test -f marker && exit 42' "$image" || status=$?
 test "$status" = 42
+if [[ $path == games/rust ]]; then
+    status=0
+    "${run[@]}" --rm -e RCON_PORT=28016 -e RCON_PASS=test -e 'HOSTNAME=Two Words' \
+        -e 'STARTUP=test \"{{HOSTNAME}}\" = "Two Words" && exit 43' "$image" || status=$?
+    test "$status" = 43
+fi
 if [[ $path == games/hytale ]]; then
     # Supply deterministic release metadata and never fetch or run a real plugin in CI.
     "${run[@]}" --rm -i --entrypoint sh "$image" -c 'cat > mock-curl && chmod 755 mock-curl' <<'MOCK'

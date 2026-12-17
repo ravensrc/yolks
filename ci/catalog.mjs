@@ -15,7 +15,8 @@ const families = {
   bun: 'latest',
   dart: 'stable',
   elixir: 'latest',
-  games: 'source hytale'
+  voice: 'mumble',
+  games: 'source hytale rust'
 }
 const aliases = {
   rust_latest: 'rust_1.100', bun_latest: 'bun_1.4', dart_stable: 'dart_3.14',

@@ -1,140 +1,50 @@
 #!/usr/bin/env node
+const { spawn } = require('node:child_process')
+const { appendFileSync, writeFileSync } = require('node:fs')
+const { createInterface } = require('node:readline')
 
-var startupCmd = "";
-const fs = require("fs");
-fs.writeFile("latest.log", "", (err) => {
-	if (err) console.log("Callback error in appendFile:" + err);
-});
+const { RCON_IP = '127.0.0.1', RCON_PORT, RCON_PASS } = process.env
+const command = process.argv[2]
+if (!command) process.exit(1)
 
-var args = process.argv.splice(process.execArgv.length + 2);
-for (var i = 0; i < args.length; i++) {
-	if (i === args.length - 1) {
-		startupCmd += args[i];
-	} else {
-		startupCmd += args[i] + " ";
-	}
+const game = spawn('/bin/bash', ['-c', command], { stdio: ['ignore', 'inherit', 'inherit'] })
+game.on('error', error => {
+  console.error(error.message)
+  process.exit(1)
+})
+game.on('exit', (code, signal) => {
+  process.exit(code ?? (128 + require('node:os').constants.signals[signal]))
+})
+
+// Tini forwards signals to the whole process group. Wait for the server to exit.
+process.on('SIGTERM', () => {})
+process.on('SIGINT', () => {})
+writeFileSync('latest.log', '')
+let socket
+function send(command) {
+  if (socket?.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({ Identifier: -1, Message: command, Name: 'WebRcon' }))
+  } else if (command === 'quit') {
+    game.kill('SIGTERM')
+  } else {
+    console.error('Waiting for Rust RCON')
+  }
 }
-
-if (startupCmd.length < 1) {
-	console.log("Error: Please specify a startup command.");
-	process.exit();
+createInterface({ input: process.stdin }).on('line', send)
+function connect() {
+  socket = new WebSocket('ws://' + RCON_IP + ':' + RCON_PORT + '/' + encodeURIComponent(RCON_PASS))
+  socket.onopen = () => send('status')
+  socket.onclose = () => setTimeout(connect, 5000)
+  socket.onerror = () => socket.close()
+  socket.onmessage = ({ data }) => {
+    try {
+      const { Message } = JSON.parse(data)
+      if (!Message) return
+      console.log(Message)
+      appendFileSync('latest.log', Message + '\n')
+    } catch (error) {
+      console.error('Rust RCON message failed:', error.message)
+    }
+  }
 }
-
-const seenPercentage = {};
-
-function filter(data) {
-	const str = data.toString();
-	if (str.startsWith("Loading Prefab Bundle ")) { // Rust seems to spam the same percentage, so filter out any duplicates.
-		const percentage = str.substr("Loading Prefab Bundle ".length);
-		if (seenPercentage[percentage]) return;
-
-		seenPercentage[percentage] = true;
-	}
-
-	console.log(str);
-}
-
-var exec = require("child_process").exec;
-console.log("Starting Rust...");
-
-var exited = false;
-const gameProcess = exec(startupCmd);
-gameProcess.stdout.on('data', filter);
-gameProcess.stderr.on('data', filter);
-gameProcess.on('exit', function (code, signal) {
-	exited = true;
-
-	if (code) {
-		console.log("Main game process exited with code " + code);
-		// process.exit(code);
-	}
-});
-
-function initialListener(data) {
-	const command = data.toString().trim();
-	if (command === 'quit') {
-		gameProcess.kill('SIGTERM');
-	} else {
-		console.log('Unable to run "' + command + '" due to RCON not being connected yet.');
-	}
-}
-process.stdin.resume();
-process.stdin.setEncoding("utf8");
-process.stdin.on('data', initialListener);
-
-process.on('exit', function (code) {
-	if (exited) return;
-
-	console.log("Received request to stop the process, stopping the game...");
-	gameProcess.kill('SIGTERM');
-});
-
-var waiting = true;
-var poll = function () {
-	function createPacket(command) {
-		var packet = {
-			Identifier: -1,
-			Message: command,
-			Name: "WebRcon"
-		};
-		return JSON.stringify(packet);
-	}
-
-	var serverHostname = process.env.RCON_IP ? process.env.RCON_IP : "localhost";
-	var serverPort = process.env.RCON_PORT;
-	var serverPassword = process.env.RCON_PASS;
-	var WebSocket = require("ws");
-	var ws = new WebSocket("ws://" + serverHostname + ":" + serverPort + "/" + serverPassword);
-
-	ws.on("open", function open() {
-		console.log("Connected to RCON. Generating the map now. Please wait until the server status switches to \"Running\".");
-		waiting = false;
-
-		// Hack to fix broken console output
-		ws.send(createPacket('status'));
-
-		process.stdin.removeListener('data', initialListener);
-		gameProcess.stdout.removeListener('data', filter);
-		gameProcess.stderr.removeListener('data', filter);
-		process.stdin.on('data', function (text) {
-			ws.send(createPacket(text));
-		});
-	});
-
-	ws.on("message", function (data, flags) {
-		try {
-			var json = JSON.parse(data);
-			if (json !== undefined) {
-				if (json.Message !== undefined && json.Message.length > 0) {
-					console.log(json.Message);
-					const fs = require("fs");
-					fs.appendFile("latest.log", "\n" + json.Message, (err) => {
-						if (err) console.log("Callback error in appendFile:" + err);
-					});
-				}
-			} else {
-				console.log("Error: Invalid JSON received");
-			}
-		} catch (e) {
-			if (e) {
-				console.log(e);
-			}
-		}
-	});
-
-	ws.on("error", function (err) {
-		waiting = true;
-		console.log("Waiting for RCON to come up...");
-		setTimeout(poll, 5000);
-	});
-
-	ws.on("close", function () {
-		if (!waiting) {
-			console.log("Connection to server closed.");
-
-			exited = true;
-			process.exit();
-		}
-	});
-}
-poll();
+connect()
