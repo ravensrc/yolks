@@ -4,7 +4,7 @@ Linux container recipes for [RavenSRC](https://ravensrc.net) Panel and Wings. An
 
 ## Release targets
 
-The [December 17 inventory](https://github.com/ravensrc/yolks/actions/runs/50095351951) contained all 55 tags, including aliases. All four packages were private. Check the [anonymous pull results](https://github.com/ravensrc/yolks/actions/workflows/verify.yml) and [security review](SECURITY.md) before migrating servers. Prefix each reference with `ghcr.io/ravensrc/`.
+The [December 17 UTC inventory](https://github.com/ravensrc/yolks/actions/runs/50142166741) contained all 55 tags, including aliases. All four packages were private. Check the [anonymous pull results](https://github.com/ravensrc/yolks/actions/workflows/verify.yml) and [security review](SECURITY.md) before migrating servers. Prefix each reference with `ghcr.io/ravensrc/`.
 
 | Package | Tags |
 | --- | --- |
@@ -39,7 +39,15 @@ bash ci/test.sh local:test java/21
 node ci/catalog.mjs
 ```
 
-The Linux smoke test needs Docker, sudo and a dedicated runner. Add new versions in a sibling directory, register the path and version probe in ci, and submit a pull request with compatibility and license notes. Pull requests validate changed targets without publishing. Pushes to master publish affected images. Weekly builds refresh all targets. Manual runs accept comma-separated paths such as `java/21,installers/debian`. Hytale requires Java 25. Inspect individual jobs and Trivy artifacts before promotion to servers. Scans report high and critical findings and do not block based on severity.
+The Linux smoke test needs Docker, sudo and a dedicated runner. Add new versions in a sibling directory, register the path and version probe in ci, and submit a pull request with compatibility and license notes. Pull requests validate changed targets without publishing. Pushes to master publish affected images. Weekly builds refresh all targets. Inspect individual jobs and Trivy artifacts before promotion to servers. Scans report high and critical findings and do not block based on severity.
+
+Use GitHub CLI to [test selected recipes without publishing](https://github.com/ravensrc/yolks/actions/runs/50141678442).
+
+```sh
+gh workflow run images.yml -R ravensrc/yolks -f images=java/21,installers/debian -f validate_only=true
+```
+
+Omit `validate_only` to publish from master. Leaving `images` empty selects the entire release catalogue. Hytale uses the published Java 25 base for releases. Credential-free validation builds that base from the same checkout. When an Egg enables the optional SourceQuery plugin, startup requires a release asset with a matching SHA-256 digest. A failed check stops startup and preserves any existing plugin.
 
 The [registry smoke tests](https://github.com/ravensrc/yolks/actions/workflows/pull.yml) pull published images with read-only package access and run the same probes on amd64 and emulated arm64. A separate job checks anonymous manifest access and pulls one image per package without logging in. GitHub package administrators manage visibility separately for [yolks](https://github.com/orgs/ravensrc/packages/container/package/yolks), [installers](https://github.com/orgs/ravensrc/packages/container/package/installers), [oses](https://github.com/orgs/ravensrc/packages/container/package/oses) and [games](https://github.com/orgs/ravensrc/packages/container/package/games). Changing package visibility does not require making this repository public.
 

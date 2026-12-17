@@ -44,7 +44,7 @@ The scan column links to the build that produced the report. Each scan artifact 
 | yolks:dart_stable | 5 | 85 |  | [scan](https://github.com/ravensrc/yolks/actions/runs/50092483422) |
 | yolks:elixir_latest | 6 | 94 |  | [scan](https://github.com/ravensrc/yolks/actions/runs/50092483422) |
 | games:source | 8 | 232 |  | [scan](https://github.com/ravensrc/yolks/actions/runs/50090639289) |
-| games:hytale | 0 | 0 |  | [scan](https://github.com/ravensrc/yolks/actions/runs/50092062300) |
+| games:hytale | 0 | 0 |  | [scan](https://github.com/ravensrc/yolks/actions/runs/50141648583) |
 
 ## Interpreting remaining findings
 
