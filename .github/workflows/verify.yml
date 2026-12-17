@@ -30,7 +30,7 @@ jobs:
         run: |
           export DOCKER_CONFIG=$(mktemp -d)
           failed=0
-          GITHUB_EVENT_NAME=pull_request node ci/catalog.mjs | sed -n 's/^matrix=//p' | jq -r '.[] | .tags, .platforms' > /tmp/catalog
+          node ci/catalog.mjs --all | sed -n 's/^matrix=//p' | jq -r '.[] | .tags, .platforms' > /tmp/catalog
           while read -r tags && read -r platforms; do
             for tag in $tags; do
               echo "Checking $tag"

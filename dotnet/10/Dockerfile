@@ -6,7 +6,7 @@ LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
 
 LABEL       author="Torsten Widmann"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && apt-get install -y --no-install-recommends \
         ca-certificates curl wget git iproute2 libgdiplus tini \
     && rm -rf /var/lib/apt/lists/* \
     && useradd -m -d /home/container container
