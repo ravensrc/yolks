@@ -1,6 +1,10 @@
-FROM --platform=$TARGETOS/$TARGETARCH elixir:1.14.5-slim
+FROM elixir:1.14.5-slim
 
-LABEL author="MrAvox" maintainer="mravox@proton.me"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL author="MrAvox"
 
 RUN  apt update \
             && apt -y install git dnsutils curl iproute2 ffmpeg tini \
@@ -12,7 +16,6 @@ WORKDIR /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

@@ -20,21 +20,24 @@
 # SOFTWARE.
 #
 
-FROM        --platform=$TARGETOS/$TARGETARCH debian:bookworm-slim
+FROM        debian:bookworm-slim
 
-LABEL       author="Matthew Penner" maintainer="matthew@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL       author="Matthew Penner"
+
 LABEL       org.opencontainers.image.licenses=MIT
 
 ENV         DEBIAN_FRONTEND=noninteractive
 
-RUN      apt update && apt upgrade -y \
-         && apt -y --no-install-recommends install ca-certificates curl git unzip zip tar jq wget
+RUN      apt-get update \
+         && apt-get -y --no-install-recommends install ca-certificates curl git unzip zip tar jq wget && rm -rf /var/lib/apt/lists/*
 
 # Only install the needed steamcmd packages on the AMD64 build
 RUN         if [ "$(uname -m)" = "x86_64" ]; then \
                 dpkg --add-architecture i386 && \
-                apt update && \
-                apt -y install lib32gcc-s1 libsdl2-2.0-0:i386; \
+                apt-get update && \
+                apt-get -y install lib32gcc-s1 libsdl2-2.0-0:i386 && rm -rf /var/lib/apt/lists/*; \
             fi

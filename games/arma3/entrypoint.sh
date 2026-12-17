@@ -1,6 +1,6 @@
 #!/bin/bash
 
-## File: Pterodactyl Arma 3 Image - entrypoint.sh
+## File: RavenSRC Arma 3 Image - entrypoint.sh
 ## Author: David Wolfe (Red-Thirten)
 ## Contributors: Aussie Server Hosts (https://aussieserverhosts.com/), Stephen White (SilK)
 ## Date: 2022/11/26
@@ -11,7 +11,7 @@ STEAMCMD_DIR="./steamcmd"                       # SteamCMD's directory containin
 WORKSHOP_DIR="./Steam/steamapps/workshop"       # SteamCMD's directory containing workshop downloads
 STEAMCMD_LOG="${STEAMCMD_DIR}/steamcmd.log"     # Log file for SteamCMD
 GAME_ID=107410                                  # SteamCMD ID for the Arma 3 GAME (not server). Only used for Workshop mod downloads.
-EGG_URL='https://pterodactyleggs.com/egg/6735ff3e4924a4e9bbcb79b0'   # URL for Pterodactyl Egg & Info (only used as info to legacy users)
+EGG_URL='https://ravensrc.net'
 
 # Color Codes
 CYAN='\033[0;36m'

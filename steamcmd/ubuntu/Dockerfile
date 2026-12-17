@@ -1,8 +1,11 @@
-FROM        --platform=$TARGETOS/$TARGETARCH ubuntu:22.04
+FROM        ubuntu:22.04
 
-LABEL       author="Matthew Penner" maintainer="matthew@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL       author="Matthew Penner"
+
 LABEL       org.opencontainers.image.licenses=MIT
 
 ENV         DEBIAN_FRONTEND=noninteractive
@@ -31,7 +34,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

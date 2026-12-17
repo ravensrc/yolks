@@ -1,7 +1,10 @@
-FROM        --platform=$TARGETOS/$TARGETARCH node:18-alpine
+FROM        node:18-alpine
 
-LABEL       author="Torsten Widmann" maintainer="info@goover.de"
-LABEL       org.opencontainers.image.source="https://github.com/gOOvER/own-pterodactyl-images"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL       author="Torsten Widmann"
 LABEL       org.opencontainers.image.licenses=MIT
 
 RUN         apk update \
@@ -56,7 +59,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/sbin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

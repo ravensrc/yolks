@@ -1,6 +1,11 @@
-FROM        --platform=$TARGETOS/$TARGETARCH ghcr.io/pterodactyl/yolks:debian_bookworm
+FROM        ghcr.io/ravensrc/oses:debian_bookworm
 
-LABEL       author="Torsten Widmann" maintainer="info@goover.de"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+USER root
+
+LABEL       author="Torsten Widmann"
 
 ENV         DEBIAN_FRONTEND noninteractive
 
@@ -20,7 +25,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

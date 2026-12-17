@@ -1,9 +1,11 @@
 FROM       debian:trixie-slim
 
-LABEL       org.opencontainers.image.title="Pterodactyl Yolks - Debian Trixie Base"
-LABEL       org.opencontainers.image.description="A base Docker image for Pterodactyl's Yolks, based on Debian Trixie."
-LABEL       org.opencontainers.image.maintainer="Pterodactyl Egg Team <support@pterodactyl.io>"
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL       org.opencontainers.image.title="RavenSRC Yolks - Debian Trixie Base"
+LABEL       org.opencontainers.image.description="A base Docker image for RavenSRC's Yolks, based on Debian Trixie."
 LABEL       org.opencontainers.image.licenses=MIT
 
 ENV         DEBIAN_FRONTEND=noninteractive
@@ -11,11 +13,6 @@ ENV         DEBIAN_FRONTEND=noninteractive
 
 
 ## Update base packages
-RUN          apt-get update \
-	&& apt-get upgrade -y \
-	&& rm -rf /var/lib/apt/lists/*
-
-## Install dependencies
 RUN          apt-get update && apt-get install -y --no-install-recommends \
 	binutils \
 	ca-certificates \
@@ -73,8 +70,10 @@ RUN          sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
 	&& update-locale LANG=en_US.UTF-8
 
 
+RUN useradd -m -d /home/container container
 ENV         USER=container
 ENV         HOME=/home/container
+USER container
 WORKDIR		/home/container
 
 STOPSIGNAL	SIGINT

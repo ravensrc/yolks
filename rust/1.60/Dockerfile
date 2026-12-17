@@ -1,9 +1,13 @@
-FROM        --platform=$TARGETOS/$TARGETARCH rust:1.60-slim
+FROM        rust:1.60-slim
+
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
 # Debian 11 is out of support; its packages (incl. security updates) now live on archive.debian.org
 RUN         sed -i -e 's#deb.debian.org#archive.debian.org#g' -e 's#security.debian.org#archive.debian.org#g' /etc/apt/sources.list
 
-LABEL       author="Ethan Coward" maintainer="ethan.coward@icloud.com"
+LABEL       author="Ethan Coward"
 
 RUN         apt update \
                 && apt -y install git dnsutils curl iproute2 ffmpeg tini pkg-config \
@@ -15,7 +19,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

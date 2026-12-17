@@ -1,5 +1,9 @@
 FROM        node:25-trixie-slim
 
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
 RUN			apt-get update && apt-get install -y --no-install-recommends \
 	build-essential \
 	ca-certificates \
@@ -23,12 +27,14 @@ RUN			apt-get update && apt-get install -y --no-install-recommends \
 
 RUN       	npm install --global npm@11 typescript ts-node @types/node
 
-ENV         USER=container
+RUN useradd -m -d /home/container container
+USER container
+ENV USER=container
 ENV			HOME=/home/container
 WORKDIR     /home/container
 
 STOPSIGNAL	SIGINT
 
-COPY        --chown=root:root --chmod=755 ./../entrypoint.sh /entrypoint.sh
+COPY        --chown=root:root --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT	["/usr/bin/tini", "-g", "--"]
 CMD			["/entrypoint.sh"]

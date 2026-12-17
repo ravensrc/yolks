@@ -1,11 +1,14 @@
-FROM        --platform=$TARGETOS/$TARGETARCH debian:bullseye-slim
+FROM        debian:bullseye-slim
+
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
 # Debian 11 is out of support; its packages (incl. security updates) now live on archive.debian.org
 RUN         sed -i -e 's#deb.debian.org#archive.debian.org#g' -e 's#security.debian.org#archive.debian.org#g' /etc/apt/sources.list
 
-LABEL       author="David Wolfe (Red-Thirten)" maintainer="red_thirten@yahoo.com"
+LABEL       author="David Wolfe (Red-Thirten)"
 
-LABEL       org.opencontainers.image.source="https://github.com/parkervcp/yolks"
 LABEL       org.opencontainers.image.licenses=MIT
 
 ## Update base packages and install dependencies
@@ -52,8 +55,7 @@ ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
 
 ## Copy over entrypoint.sh and set permissions
-COPY        --chown=container:container ./entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 
 ## Start with Tini to pass future stop signals correctly
 STOPSIGNAL  SIGINT

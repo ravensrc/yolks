@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /home/container
+cd /home/container || exit 1
 
 # Make internal Docker IP address available to processes.
 INTERNAL_IP=$(ip route get 1 | awk '{print $(NF-2);exit}')
@@ -23,8 +23,7 @@ if [ "${YOLK_EOL_NAG_WARNING+x}" ]; then
 fi
 
 # Replace Startup Variables
-MODIFIED_STARTUP=$(echo -e ${STARTUP} | sed -e 's/{{/${/g' -e 's/}}/}/g')
-echo ":/home/container$ ${MODIFIED_STARTUP}"
 
-# Run the Server
-eval ${MODIFIED_STARTUP}
+: "${STARTUP:?RavenSRC requires an Egg startup command}"
+command=$(printf "%s" "$STARTUP" | sed -E 's/\{\{([A-Za-z_][A-Za-z_0-9]*)\}\}/${\1}/g') || exit 1
+exec /bin/bash -c "$command"

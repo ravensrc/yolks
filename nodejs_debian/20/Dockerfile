@@ -1,5 +1,9 @@
 FROM        node:20-trixie-slim
 
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
 RUN			apt-get update && apt-get install -y --no-install-recommends \
 	build-essential \
 	ca-certificates \
@@ -29,6 +33,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL	SIGINT
 
-COPY        --chown=root:root --chmod=755 ./../entrypoint.sh /entrypoint.sh
+COPY        --chown=root:root --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT	["/usr/bin/tini", "-g", "--"]
 CMD			["/entrypoint.sh"]

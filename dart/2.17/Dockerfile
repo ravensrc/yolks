@@ -1,9 +1,13 @@
-FROM        --platform=$TARGETOS/$TARGETARCH dart:2.17
+FROM        dart:2.17
+
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
 # Debian 11 is out of support; its packages (incl. security updates) now live on archive.debian.org
 RUN         sed -i -e 's#deb.debian.org#archive.debian.org#g' -e 's#security.debian.org#archive.debian.org#g' /etc/apt/sources.list
 
-LABEL       author="Alden Bansemer" maintainer="alden@knoban.com"
+LABEL       author="Alden Bansemer"
 
 RUN         apt update \
             && apt -y install iproute2 git ca-certificates tzdata tini \
@@ -15,7 +19,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

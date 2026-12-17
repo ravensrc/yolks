@@ -1,6 +1,10 @@
-FROM        --platform=$TARGETOS/$TARGETARCH rust:slim
+FROM        rust:slim
 
-LABEL       author="Ethan Coward" maintainer="ethan.coward@icloud.com"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL       author="Ethan Coward"
 
 RUN         apt update \
                 && apt -y install git dnsutils curl iproute2 ffmpeg tini pkg-config \
@@ -10,7 +14,6 @@ USER        container
 ENV         USER=container HOME=/home/container CARGO_HOME=/home/container/.cargo
 WORKDIR     /home/container
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

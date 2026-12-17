@@ -3,7 +3,11 @@
 # ---------------------------------------------
 FROM        debian:trixie-slim
 
-LABEL       author="Torsten Widmann" maintainer="info@goover.de"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL       author="Torsten Widmann"
 
 ## install required packages
 RUN         dpkg --add-architecture i386
@@ -36,7 +40,7 @@ RUN         cd /tmp/ \
             && curl -sSL https://github.com/gorcon/rcon-cli/releases/download/v0.10.3/rcon-0.10.3-amd64_linux.tar.gz > rcon.tar.gz \
             && tar xvf rcon.tar.gz \
             && mv rcon-0.10.3-amd64_linux/rcon /usr/local/bin/
-            
+
 USER        container
 ENV         USER=container HOME=/home/container
 # GE-Proton 11 hangs without a display: the entrypoint starts Xvfb when DISPLAY is unset.
@@ -46,7 +50,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT  ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

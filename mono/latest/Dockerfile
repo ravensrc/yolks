@@ -1,6 +1,11 @@
-FROM        --platform=$TARGETOS/$TARGETARCH ghcr.io/pterodactyl/yolks:debian_bookworm
+FROM        ghcr.io/ravensrc/oses:debian_bookworm
 
-LABEL       author="Torsten Widmann" maintainer="support@goover.de"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+USER root
+
+LABEL       author="Torsten Widmann"
 
 RUN         apt update \
             && apt -y upgrade

@@ -1,6 +1,10 @@
-FROM          --platform=$TARGETOS/$TARGETARCH python:3.11-slim-bookworm
+FROM          python:3.11-slim-bookworm
 
-LABEL         author="Michael Parker" maintainer="parker@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL         author="Michael Parker"
 
 
 RUN           mkdir -p /usr/share/man/man1
@@ -50,7 +54,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

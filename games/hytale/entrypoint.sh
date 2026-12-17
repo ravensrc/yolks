@@ -62,4 +62,4 @@ if [[ "${HYTALE_NO_GSP_AUTH}" == "1" ]]; then
 	unset HYTALE_SERVER_IDENTITY_TOKEN
 fi
 
-/java.sh $@
+exec /java.sh "$@"

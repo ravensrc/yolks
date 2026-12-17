@@ -1,6 +1,10 @@
-FROM        --platform=$TARGETOS/$TARGETARCH mongo:7-jammy
+FROM        mongo:7-jammy
 
-LABEL       author="Michael Parker" maintainer="parker@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL       author="Michael Parker"
 
 ## install nodejs 20
 RUN apt update && apt install --no-install-recommends -y curl apt-transport-https ca-certificates gnupg \ 
@@ -20,7 +24,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

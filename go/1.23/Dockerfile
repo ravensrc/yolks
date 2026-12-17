@@ -20,11 +20,14 @@
 # SOFTWARE.
 #
 
-FROM        --platform=$TARGETOS/$TARGETARCH golang:1.23-alpine
+FROM        golang:1.23-alpine
 
-LABEL       author="Matthew Penner" maintainer="matthew@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL       author="Matthew Penner"
+
 LABEL       org.opencontainers.image.licenses=MIT
 
 RUN         apk add --update --no-cache ca-certificates tzdata \
@@ -37,5 +40,5 @@ WORKDIR     /home/container
 
 ENV			YOLK_EOL_NAG_WARNING=1
 
-COPY		--chmod=755 --chown=root:root ../entrypoint.sh /entrypoint.sh
+COPY		--chmod=755 --chown=root:root ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT	["/entrypoint.sh"]

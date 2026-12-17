@@ -1,0 +1,66 @@
+name: RavenSRC images
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      images:
+        description: Comma-separated recipe paths (empty for all)
+        type: string
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.catalog.outputs.matrix }}
+      hytale: ${{ steps.catalog.outputs.hytale }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git ls-files -z '*.sh' | xargs -0 -n1 bash -n
+      - id: catalog
+        env:
+          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+          TARGET: ${{ inputs.images }}
+        run: node ci/catalog.mjs >> "$GITHUB_OUTPUT"
+  validate:
+    needs: plan
+    if: github.event_name == 'pull_request' && needs.plan.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/build.yml
+    with:
+      image: ${{ toJSON(matrix.image) }}
+  publish:
+    needs: plan
+    if: github.repository == 'ravensrc/yolks' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && needs.plan.outputs.matrix != '[]'
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        image: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/build.yml
+    with:
+      image: ${{ toJSON(matrix.image) }}
+      publish: true
+  hytale:
+    needs: [plan, publish, validate]
+    if: github.event_name != 'pull_request' && always() && !cancelled() && needs.plan.outputs.hytale == 'true' && !contains(needs.*.result, 'failure') && github.repository == 'ravensrc/yolks' && github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      image: '{"path":"games/hytale","context":"games/hytale","tags":"games:hytale","platforms":"linux/amd64"}'
+      publish: true

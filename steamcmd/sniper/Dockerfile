@@ -1,10 +1,14 @@
 # ---------------------------------------------
 # Steam Sniper image (RT3)
 # ---------------------------------------------
-FROM         --platform=$TARGETOS/$TARGETARCH registry.gitlab.steamos.cloud/steamrt/sniper/platform:latest-container-runtime-depot
+FROM         registry.gitlab.steamos.cloud/steamrt/sniper/platform:latest-container-runtime-depot
 
-LABEL       author="Alexander Ballauf" maintainer="admin@ballaual.de"
-LABEL       org.opencontainers.image.description SteamRT3 Platform image for Pterodactyl Source engine servers. 
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL       author="Alexander Ballauf"
+LABEL       org.opencontainers.image.description SteamRT3 Platform image for RavenSRC Source engine servers.
 
 ## install required packages
 RUN         dpkg --add-architecture i386 \
@@ -18,14 +22,13 @@ RUN         cd /tmp/ \
             && curl -sSL https://github.com/gorcon/rcon-cli/releases/download/v0.10.3/rcon-0.10.3-amd64_linux.tar.gz > rcon.tar.gz \
             && tar xvf rcon.tar.gz \
             && mv rcon-0.10.3-amd64_linux/rcon /usr/local/bin/
-            
+
 USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT  ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

@@ -1,10 +1,14 @@
-FROM        --platform=$TARGETOS/$TARGETARCH python:3.13-slim-bookworm
+FROM        python:3.13-slim-bookworm
 
-LABEL       author="Michael Parker" maintainer="parker@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-RUN         apt update \
-            && apt -y install git gcc g++ ca-certificates dnsutils curl iproute2 ffmpeg procps tini \
-            && useradd -m -d /home/container container
+LABEL       author="Michael Parker"
+
+RUN         apt-get update \
+            && apt-get -y --no-install-recommends install git gcc g++ ca-certificates dnsutils curl iproute2 ffmpeg procps tini \
+            && rm -rf /var/lib/apt/lists/* && useradd -m -d /home/container container
 
 USER        container
 ENV         USER=container HOME=/home/container
@@ -12,7 +16,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

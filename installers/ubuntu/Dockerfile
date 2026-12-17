@@ -20,15 +20,17 @@
 # SOFTWARE.
 #
 
-FROM        --platform=$TARGETOS/$TARGETARCH ubuntu:jammy
+FROM        ubuntu:24.04
 
-LABEL       author="oliver194" maintainer="100048880+oliver194@users.noreply.github.com"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL       author="oliver194"
+
 LABEL       org.opencontainers.image.licenses=MIT
 
 ENV         DEBIAN_FRONTEND=noninteractive
 
-RUN         apt update \
-		&& apt upgrade -y \
-		&& apt -y --no-install-recommends install ca-certificates curl git unzip zip tar jq
+RUN         apt-get update \
+		&& apt-get -y --no-install-recommends install ca-certificates curl git unzip zip tar jq && rm -rf /var/lib/apt/lists/*

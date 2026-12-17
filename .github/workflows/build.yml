@@ -1,0 +1,42 @@
+name: Build image
+on:
+  workflow_call:
+    inputs:
+      image:
+        required: true
+        type: string
+      publish:
+        type: boolean
+        default: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: image-${{ github.ref }}-${{ fromJSON(inputs.image).path }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: build
+        name: Build, smoke test and scan
+        env:
+          RECIPE: ${{ fromJSON(inputs.image).path }}
+          TAGS: ${{ fromJSON(inputs.image).tags }}
+          CONTEXT: ${{ fromJSON(inputs.image).context }}
+          PLATFORMS: ${{ fromJSON(inputs.image).platforms }}
+          PUBLISH: ${{ inputs.publish }}
+          GH_TOKEN: ${{ inputs.publish && github.token || '' }}
+        run: bash ci/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: scan-${{ steps.build.outputs.scan_id }}-${{ github.run_attempt }}
+          path: |
+            findings.tsv
+            scan.json
+          retention-days: 14

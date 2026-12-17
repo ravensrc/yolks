@@ -1,7 +1,11 @@
 # syntax=docker/dockerfile:1.4
-FROM  --platform=$TARGETOS/$TARGETARCH ubuntu:24.04
+FROM  ubuntu:24.04
 
-LABEL author="Michael Parker" maintainer="parker@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL author="Michael Parker"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -77,7 +81,7 @@ WORKDIR /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chmod=755 --chown=root:root ../entrypoint.sh /entrypoint.sh
+COPY        --chmod=755 --chown=root:root ./entrypoint.sh /entrypoint.sh
 RUN         chmod +x /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

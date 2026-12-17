@@ -20,28 +20,26 @@
 # SOFTWARE.
 #
 
-# Hard coded specific Java version to fix issue with manifest constructor class in
-# newer Java versions breaking all modpacks and versions that are not using the
-# latest Forge release. This should be removed when the manifest constructor class
-# issue is backported or if Forge decides to abandon old versions and we need
-# newer Java versions. Old Quay images were updated like once a year, so it's ok.
-#
-# @see https://github.com/McModLauncher/modlauncher/issues/91
+# Legacy Forge compatibility: see https://github.com/McModLauncher/modlauncher/issues/91
 
-FROM        --platform=$TARGETOS/$TARGETARCH eclipse-temurin:8u312-b07-jdk-focal
+FROM        eclipse-temurin:8-jdk-noble
 
-LABEL       author="Matthew Penner" maintainer="matthew@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL       author="Matthew Penner"
+
 LABEL       org.opencontainers.image.licenses=MIT
 
 RUN 		apt-get update -y \
- 			&& apt-get install -y lsof curl ca-certificates openssl git tar sqlite3 fontconfig libfreetype6 tzdata iproute2 libstdc++6 \
- 			&& useradd -d /home/container -m container
+    && apt-get install -y --no-install-recommends tini lsof curl ca-certificates openssl git tar sqlite3 fontconfig libfreetype6 tzdata iproute2 libstdc++6 \
+    && rm -rf /var/lib/apt/lists/* && useradd -d /home/container -m container
 
 USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
 
-COPY        ./../entrypoint.sh /entrypoint.sh
+COPY        ./entrypoint.sh /entrypoint.sh
+ENTRYPOINT ["/usr/bin/tini", "-g", "--"]
 CMD         [ "/bin/bash", "/entrypoint.sh" ]

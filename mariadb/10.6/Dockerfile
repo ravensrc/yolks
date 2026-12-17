@@ -1,5 +1,5 @@
 # ---------------------------------------------------------
-# MariaDB Yolk for Pterodactyl
+# MariaDB Yolk for RavenSRC
 #
 # MariaDB is a community-developed, commercially supported
 # fork of the MySQL relational database management system,
@@ -10,7 +10,11 @@
 
 FROM mariadb:10.6
 
-LABEL author="Daniel Barton" maintainer="danielb@purpleflaghosting.com"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL author="Daniel Barton"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -26,5 +30,5 @@ COPY --chown=root:root --chmod=644 nss/passwd.template nss/group.template /
 ENV USER=container HOME=/home/container
 WORKDIR /home/container
 
-COPY --chown=root:root --chmod=755 ../entrypoint.sh /entrypoint.sh
+COPY --chown=root:root --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]

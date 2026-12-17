@@ -1,9 +1,13 @@
 # Rust 1.31 on a supported Debian. The original rust:1.31-slim image is Debian 9,
 # which can no longer be built (its archive is signed with an expired key), so the
 # 1.31.1 toolchain is installed with rustup instead.
-FROM        --platform=$TARGETOS/$TARGETARCH debian:bookworm-slim
+FROM        debian:bookworm-slim
 
-LABEL       author="Ethan Coward" maintainer="ethan.coward@icloud.com"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL       author="Ethan Coward"
 
 ENV         RUSTUP_HOME=/usr/local/rustup \
             PATH=/usr/local/cargo/bin:$PATH
@@ -20,7 +24,6 @@ WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

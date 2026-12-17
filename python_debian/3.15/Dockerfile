@@ -1,0 +1,21 @@
+FROM        python:3.15-slim-trixie
+
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL       author="Michael Parker"
+
+RUN         apt-get update \
+            && apt-get -y --no-install-recommends install git gcc g++ ca-certificates dnsutils curl iproute2 ffmpeg procps tini \
+            && rm -rf /var/lib/apt/lists/* && useradd -m -d /home/container container
+
+USER        container
+ENV         USER=container HOME=/home/container
+WORKDIR     /home/container
+
+STOPSIGNAL SIGINT
+
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
+ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
+CMD         ["/entrypoint.sh"]

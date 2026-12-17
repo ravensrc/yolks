@@ -20,20 +20,25 @@
 # SOFTWARE.
 #
 
-FROM        --platform=$TARGETOS/$TARGETARCH golang:1.26-alpine
+FROM        golang:1.26-alpine
 
-LABEL       author="Matthew Penner" maintainer="matthew@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL       author="Matthew Penner"
+
 LABEL       org.opencontainers.image.licenses=MIT
 
 #hadolint ignore=DL3018
 RUN         apk add --update --no-cache ca-certificates tzdata
 
 
-ENV         USER=container HOME=/home/container
+RUN adduser -D -h /home/container container
+USER container
+ENV USER=container HOME=/home/container
 ENV         GOMODCACHE=/home/container/.go-modcache
 WORKDIR     /home/container
 
-COPY		--chmod=755 --chown=root:root ../entrypoint.sh /entrypoint.sh
+COPY		--chmod=755 --chown=root:root ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT	["/entrypoint.sh"]

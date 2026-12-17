@@ -20,21 +20,25 @@
 # SOFTWARE.
 #
 
-FROM        --platform=$TARGETOS/$TARGETARCH eclipse-temurin:25-jdk
+FROM        eclipse-temurin:25-jdk-noble
 
-LABEL       author="William V." maintainer="william.venner@infraly.co"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL       author="William V."
+
 LABEL       org.opencontainers.image.licenses=MIT
 
 RUN 		apt-get update -y \
-				&& apt-get install -y lsof curl ca-certificates openssl git tar sqlite3 fontconfig libfreetype6 tzdata iproute2 libstdc++6 \
-				&& useradd -d /home/container -m container
+				&& apt-get install -y --no-install-recommends tini lsof curl ca-certificates openssl git tar sqlite3 fontconfig libfreetype6 tzdata iproute2 libstdc++6 \
+				&& rm -rf /var/lib/apt/lists/* && useradd -d /home/container -m container
 
 USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
 
-COPY        ./../entrypoint.sh /entrypoint.sh
+COPY        ./entrypoint.sh /entrypoint.sh
 
+ENTRYPOINT ["/usr/bin/tini", "-g", "--"]
 CMD         [ "/bin/bash", "/entrypoint.sh" ]

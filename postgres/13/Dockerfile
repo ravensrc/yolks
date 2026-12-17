@@ -1,9 +1,13 @@
 # ----------------------------------
 # Environment: Postgres DB
 # ----------------------------------
-FROM --platform=$TARGETOS/$TARGETARCH postgres:13-alpine
+FROM postgres:13-alpine
 
-LABEL author="Parker" maintainer="parker@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL author="Parker"
 
 RUN adduser -D -h /home/container container
 
@@ -13,5 +17,5 @@ ENV HOME /home/container
 WORKDIR /home/container
 
 
-COPY --chmod=755 --chown=root:root ../entrypoint.sh /entrypoint.sh
+COPY --chmod=755 --chown=root:root ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT         ["/entrypoint.sh"]

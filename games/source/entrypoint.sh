@@ -22,7 +22,6 @@
 # SOFTWARE.
 #
 
-# Give everything time to initialize for preventing SteamCMD deadlock
 sleep 1
 
 # Default the TZ environment variable to UTC.
@@ -36,37 +35,18 @@ export INTERNAL_IP
 # Switch to the container's working directory
 cd /home/container || exit 1
 
-# Convert all of the "{{VARIABLE}}" parts of the command into the expected shell
-# variable format of "${VARIABLE}" before evaluating the string and automatically
-# replacing the values.
-PARSED=$(echo "${STARTUP}" | sed -e 's/{{/${/g' -e 's/}}/}/g' | eval echo "$(cat -)")
-
-## just in case someone removed the defaults.
-if [ "${STEAM_USER}" == "" ]; then
-    echo -e "steam user is not set.\n"
-    echo -e "Using anonymous user.\n"
-    STEAM_USER=anonymous
-    STEAM_PASS=""
-    STEAM_AUTH=""
-else
-    echo -e "user set to ${STEAM_USER}"
+if [[ ${AUTO_UPDATE:-1} == 1 && -n $SRCDS_APPID ]]; then
+    args=(+force_install_dir /home/container +login "${STEAM_USER:-anonymous}")
+    [[ -n $STEAM_USER && -n $STEAM_PASS ]] && args+=("$STEAM_PASS")
+    [[ -n $STEAM_USER && -n $STEAM_AUTH ]] && args+=("$STEAM_AUTH")
+    args+=(+app_update "$SRCDS_APPID")
+    [[ -n $SRCDS_BETAID ]] && args+=(-beta "$SRCDS_BETAID")
+    [[ -n $SRCDS_BETAPASS ]] && args+=(-betapassword "$SRCDS_BETAPASS")
+    [[ -n $HLDS_GAME ]] && args+=(+app_set_config 90 mod "$HLDS_GAME")
+    [[ -n $VALIDATE ]] && args+=(validate)
+    ./steamcmd/steamcmd.sh "${args[@]}" +quit || exit $?
 fi
 
-## if auto_update is not set or to 1 update
-if [ -z ${AUTO_UPDATE} ] || [ "${AUTO_UPDATE}" == "1" ]; then
-    # Update Source Server
-    if [ ! -z ${SRCDS_APPID} ]; then
-        ./steamcmd/steamcmd.sh +force_install_dir /home/container +login ${STEAM_USER} ${STEAM_PASS} ${STEAM_AUTH} +app_update ${SRCDS_APPID} $( [[ -z ${SRCDS_BETAID} ]] || printf %s "-beta ${SRCDS_BETAID}" ) $( [[ -z ${SRCDS_BETAPASS} ]] || printf %s "-betapassword ${SRCDS_BETAPASS}" ) $( [[ -z ${HLDS_GAME} ]] || printf %s "+app_set_config 90 mod ${HLDS_GAME}" ) $( [[ -z ${VALIDATE} ]] || printf %s "validate" ) +quit
-    else
-        echo -e "No appid set. Starting Server"
-    fi
-
-else
-    echo -e "Not updating game server as auto update was set to 0. Starting Server"
-fi
-
-# Display the command we're running in the output, and then execute it with the env
-# from the container itself.
-printf "\033[1m\033[33mcontainer@pterodactyl~ \033[0m%s\n" "$PARSED"
-# shellcheck disable=SC2086
-exec env ${PARSED}
+: "${STARTUP:?RavenSRC requires an Egg startup command}"
+command=$(printf "%s" "$STARTUP" | sed -E 's/\{\{([A-Za-z_][A-Za-z_0-9]*)\}\}/${\1}/g') || exit 1
+exec /bin/bash -c "$command"

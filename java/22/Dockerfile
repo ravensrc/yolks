@@ -1,8 +1,11 @@
 FROM        eclipse-temurin:22-jdk-noble
 
-LABEL       author="Pterodactyl Team" maintainer="support@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-LABEL       org.opencontainers.image.source="https://github.com/pterodactyl/yolks"
+LABEL       author="Pterodactyl Team"
+
 LABEL       org.opencontainers.image.licenses=MIT
 
 # hadolint ignore=DL3015
@@ -29,5 +32,5 @@ RUN         apt-get update -y \
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
 
-COPY        --chown=root:root --chmod=755 ./../entrypoint.sh /entrypoint.sh
+COPY        --chown=root:root --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--", "/entrypoint.sh"]

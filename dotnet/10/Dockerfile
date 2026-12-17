@@ -1,25 +1,22 @@
-FROM        --platform=$TARGETOS/$TARGETARCH ghcr.io/pterodactyl/yolks:debian_bookworm
+FROM mcr.microsoft.com/dotnet/sdk:10.0
 
-LABEL       author="Torsten Widmann" maintainer="info@goover.de"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
 
-ENV         DEBIAN_FRONTEND noninteractive
+LABEL       author="Torsten Widmann"
 
-RUN         apt update -y \
-            && apt upgrade -y \
-            && apt install -y apt-transport-https wget curl iproute2 libgdiplus tini \
-            && wget https://dot.net/v1/dotnet-install.sh \
-            && D_V="$(curl -sSL https://dotnet.microsoft.com/en-us/download/dotnet/10.0 | grep -i  '<h3 id="sdk-10.*">SDK 10.*.*</h3>'  | head -1 | awk -F\" '{print $3}' | awk '{print $2;}' | sed 's/<\/h3>//g')" \
-            && chmod +x dotnet-install.sh \
-			&& ./dotnet-install.sh -i /usr/share -v $D_V \
-            && ln -s /usr/share/dotnet /usr/bin/dotnet
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates curl wget git iproute2 libgdiplus tini \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -d /home/container container
 
-USER        container
+USER container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./../entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

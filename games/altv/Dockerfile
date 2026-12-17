@@ -1,9 +1,13 @@
 # ----------------------------------
 # Environment: debian
 # ----------------------------------
-FROM    --platform=$TARGETOS/$TARGETARCH node:16-bookworm
+FROM    node:16-bookworm
 
-LABEL   author="goover" maintainer="info@goover.de"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+
+LABEL   author="goover"
 
 ENV     DEBIAN_FRONTEND noninteractive
 
@@ -29,7 +33,6 @@ WORKDIR /home/container
 
 STOPSIGNAL SIGINT
 
-COPY        --chown=container:container ./entrypoint.sh /entrypoint.sh
-RUN         chmod +x /entrypoint.sh
+COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 ENTRYPOINT    ["/usr/bin/tini", "-g", "--"]
 CMD         ["/entrypoint.sh"]

@@ -1,9 +1,14 @@
 # ---------------------------------------
 # Generic Wine image based on Wine stable
 # ---------------------------------------
-FROM            ghcr.io/pterodactyl/yolks:debian_trixie
+FROM            ghcr.io/ravensrc/oses:debian_trixie
 
-LABEL           author="Michael Parker" maintainer="parker@pterodactyl.io"
+LABEL org.opencontainers.image.source="https://github.com/ravensrc/yolks" \
+      org.opencontainers.image.vendor="RavenSRC" \
+      org.opencontainers.image.url="https://ravensrc.net"
+USER root
+
+LABEL           author="Michael Parker"
 LABEL           org.opencontainers.image.licenses=MIT
 
 ## install required packages
@@ -37,5 +42,6 @@ ENV             DISPLAY_DEPTH=16
 ENV             AUTO_UPDATE=1
 ENV             XVFB=1
 
-COPY            ./../entrypoint.sh /entrypoint.sh
+USER container
+COPY            ./entrypoint.sh /entrypoint.sh
 CMD             [ "/bin/bash", "/entrypoint.sh" ]
