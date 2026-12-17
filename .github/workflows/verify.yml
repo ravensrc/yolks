@@ -24,7 +24,7 @@ jobs:
           for pkg in installers oses yolks games; do
             url="orgs/ravensrc/packages/container/$pkg"
             gh api "$url" --jq '[.name,.visibility,.html_url] | @tsv' || continue
-            gh api "$url/versions?per_page=100" --jq '.[].metadata.container.tags[]'
+            gh api --paginate "$url/versions?per_page=100" --jq '.[].metadata.container.tags[]'
           done
       - name: Check anonymous manifests and pulls
         run: |
