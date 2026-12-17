@@ -10,6 +10,8 @@ RUN         apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y 
             && apt-get -y --no-install-recommends install git gcc g++ ca-certificates dnsutils curl iproute2 ffmpeg procps tini \
             && rm -rf /var/lib/apt/lists/* && useradd -m -d /home/container container
 
+RUN python -m pip install --no-cache-dir --upgrade pip==26.3.1
+
 USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container

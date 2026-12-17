@@ -27,6 +27,7 @@ RUN			apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && apt
 
 RUN       	npm install --global typescript@5 ts-node@10 @types/node@22 && npm cache clean --force
 
+RUN npm install --global npm@12.2.3 && npm cache clean --force
 RUN useradd -m -d /home/container container
 USER container
 ENV USER=container
