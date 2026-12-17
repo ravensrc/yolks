@@ -32,5 +32,5 @@ LABEL       org.opencontainers.image.licenses=MIT
 
 ENV         DEBIAN_FRONTEND=noninteractive
 
-RUN         apt-get update \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
 		&& apt-get -y --no-install-recommends install ca-certificates curl git unzip zip tar jq && rm -rf /var/lib/apt/lists/*
